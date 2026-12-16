@@ -1,0 +1,413 @@
+{
+ "1000": {
+  "pl1000_skin_BM": {
+   "10": "trousers",
+   "11": "boots",
+   "17": "details",
+   "18": "details",
+   "19": "straps",
+   "2": "pouches",
+   "20": "details",
+   "26": "details",
+   "3": "vest",
+   "41": "skin arms",
+   "7": "details"
+  }
+ },
+ "1010": {
+  "pl1010_skin_BM": {
+   "12": "watch",
+   "14": "details",
+   "15": "details",
+   "21": "details",
+   "22": "wetsuit",
+   "23": "stripes",
+   "28": "leg holster",
+   "29": "vest",
+   "3": "details",
+   "4": "details",
+   "46": "skin neck",
+   "5": "details",
+   "50": "skin hands",
+   "6": "buckles"
+  }
+ },
+ "1020": {
+  "pl1020_skin_BM": {
+   "0": "belt",
+   "10": "gloves",
+   "12": "trousers",
+   "13": "shirt",
+   "16": "boots",
+   "21": "details",
+   "22": "details",
+   "23": "pouches",
+   "24": "details",
+   "25": "details",
+   "3": "straps",
+   "34": "watch",
+   "40": "details",
+   "6": "straps",
+   "7": "vest"
+  }
+ },
+ "1030": {
+  "pl1030_skin_BM": {
+   "10": "details",
+   "11": "gear",
+   "12": "gear",
+   "13": "gear",
+   "2": "suit",
+   "24": "boots",
+   "25": "details",
+   "26": "gear",
+   "3": "suit",
+   "31": "skin chest",
+   "35": "boots",
+   "6": "gloves"
+  }
+ },
+ "1040": {
+  "pl1040_skin_BM": {
+   "12": "details",
+   "15": "details",
+   "2": "shirt",
+   "3": "trousers",
+   "6": "belt",
+   "7": "skin neck"
+  }
+ },
+ "1050": {
+  "pl1050_skin_BM": {
+   "16": "shirt",
+   "17": "trousers",
+   "20": "details",
+   "21": "skin arms",
+   "3": "belt",
+   "6": "pouches",
+   "8": "details"
+  }
+ },
+ "1060": {
+  "np1000_skin_BM": {
+   "13": "details",
+   "14": "id badge",
+   "2": "trousers",
+   "26": "skin hands",
+   "3": "shirt",
+   "7": "shirt",
+   "9": "belt"
+  }
+ },
+ "1070": {
+  "np1010_skin_BM": {
+   "1": "details",
+   "12": "shirt",
+   "15": "belt",
+   "16": "vest",
+   "20": "skin hands",
+   "28": "skin neck",
+   "4": "details",
+   "7": "trousers",
+   "8": "shirt"
+  }
+ },
+ "1080": {
+  "np1020_skin_BM": {
+   "13": "trousers",
+   "14": "details",
+   "17": "details",
+   "30": "skin hands",
+   "8": "shirt",
+   "9": "jacket"
+  }
+ },
+ "1090": {
+  "np1030_skin_BM": {
+   "10": "details",
+   "11": "straps",
+   "14": "gloves",
+   "16": "boots",
+   "18": "-",
+   "2": "suit",
+   "24": "pouches",
+   "3": "vest",
+   "7": "suit"
+  }
+ },
+ "10a0": {
+  "pl10a0_skin_BM": {
+   "11": "boots",
+   "15": "details",
+   "17": "belt",
+   "2": "suit",
+   "23": "details",
+   "24": "details",
+   "25": "patches",
+   "3": "suit",
+   "30": "details",
+   "31": "straps",
+   "32": "details",
+   "36": "details",
+   "37": "skin chest",
+   "9": "suit"
+  }
+ },
+ "10b0": {
+  "pl10b0_skin00_BM": {
+   "15": "details",
+   "18": "jacket",
+   "19": "straps",
+   "20": "vest",
+   "23": "trousers",
+   "26": "mask",
+   "27": "belt",
+   "34": "belt",
+   "35": "straps",
+   "38": "straps",
+   "4": "pouches",
+   "5": "details",
+   "6": "pouches",
+   "7": "details"
+  }
+ },
+ "1100": {
+  "pl1100_skin_BM": {
+   "12": "holster",
+   "13": "pouches",
+   "14": "knife",
+   "15": "straps",
+   "2": "shirt",
+   "23": "pouches",
+   "3": "vest",
+   "34": "details",
+   "42": "skin neck"
+  }
+ },
+ "1110": {
+  "pl1110_skin_BM": {
+   "12": "trousers",
+   "16": "pouches",
+   "17": "belt",
+   "24": "top",
+   "25": "top",
+   "3": "details",
+   "31": "straps",
+   "32": "straps",
+   "33": "straps",
+   "34": "details",
+   "4": "holster",
+   "5": "details",
+   "54": "skin arms",
+   "6": "details"
+  }
+ },
+ "1120": {
+  "pl1120_skin_BM": {
+   "11": "details",
+   "12": "holster",
+   "13": "straps",
+   "18": "-",
+   "2": "straps",
+   "21": "trousers",
+   "22": "vest",
+   "28": "details",
+   "3": "pouches",
+   "35": "skin arms",
+   "37": "details"
+  }
+ },
+ "1130": {
+  "pl1130_fur_BM": {
+   "25": "-",
+   "26": "fur collar",
+   "28": "-"
+  },
+  "pl1130_skin_BM": {
+   "13": "trousers",
+   "14": "top",
+   "2": "details",
+   "20": "gloves",
+   "22": "pouches",
+   "3": "details",
+   "4": "details",
+   "5": "pouches"
+  }
+ },
+ "1140": {
+  "pl1140_skin_BM": {
+   "10": "details",
+   "11": "details",
+   "12": "details",
+   "15": "details",
+   "18": "gloves",
+   "21": "shirt",
+   "22": "vest",
+   "26": "trousers",
+   "3": "holster",
+   "34": "pouches",
+   "36": "details",
+   "4": "pouches",
+   "5": "straps"
+  }
+ },
+ "1150": {
+  "pl1150_skin_BM": {
+   "17": "holster",
+   "18": "pouches",
+   "19": "straps",
+   "2": "shirt",
+   "3": "vest",
+   "30": "details",
+   "31": "details",
+   "34": "radio",
+   "7": "trousers",
+   "9": "details"
+  }
+ },
+ "1200": {
+  "pl1200_dive_BM": {
+   "14": "fins",
+   "15": "details",
+   "39": "-",
+   "40": "harness",
+   "41": "mask",
+   "42": "gear",
+   "52": "lens"
+  },
+  "pl1200_skin_BM": {
+   "20": "details",
+   "23": "trousers",
+   "24": "jacket",
+   "29": "pouches",
+   "3": "holster",
+   "30": "vest",
+   "4": "details",
+   "5": "details",
+   "54": "skin neck",
+   "6": "details"
+  }
+ },
+ "1210": {
+  "pl1210_dive_BM": {
+   "26": "fins",
+   "27": "dive gear",
+   "48": "-",
+   "53": "regulator"
+  },
+  "pl1210_skin_BM": {
+   "11": "details",
+   "13": "-",
+   "14": "details",
+   "20": "belt",
+   "21": "pouches",
+   "3": "details",
+   "32": "jacket",
+   "33": "jacket",
+   "37": "skin arms",
+   "4": "details",
+   "45": "details",
+   "5": "pouches"
+  }
+ },
+ "1220": {
+  "pl1220_skin_BM": {
+   "1": "holster",
+   "10": "shirt",
+   "13": "details",
+   "14": "holster",
+   "15": "pouches",
+   "16": "details",
+   "23": "belt",
+   "24": "vest",
+   "27": "details",
+   "29": "details",
+   "35": "skin hands",
+   "4": "details",
+   "5": "trousers",
+   "6": "shirt"
+  }
+ },
+ "1230": {
+  "pl1230_skin_BM": {
+   "1": "holster",
+   "14": "trousers",
+   "17": "holster",
+   "18": "details",
+   "2": "details",
+   "22": "details",
+   "3": "details",
+   "31": "skin hands",
+   "7": "trousers",
+   "8": "jacket"
+  }
+ },
+ "1240": {
+  "pl1240_skin00_BM": {
+   "14": "details",
+   "15": "details",
+   "16": "details",
+   "17": "hat",
+   "2": "details",
+   "25": "bandolier",
+   "27": "details",
+   "28": "skin torso",
+   "3": "details",
+   "30": "skin arms",
+   "4": "details",
+   "5": "trousers"
+  },
+  "pl1240_skin01_BM": {
+   "31": "hair",
+   "34": "hair ring"
+  }
+ },
+ "1300": {
+  "pl1300_skin_BM": {
+   "10": "details",
+   "13": "skin chest",
+   "14": "skin neck",
+   "16": "skin arms",
+   "2": "uniform",
+   "24": "details",
+   "3": "uniform",
+   "9": "details"
+  }
+ },
+ "1310": {
+  "pl1310_parts_BM": {
+   "24": "lace",
+   "25": "lace",
+   "26": "lace",
+   "27": "lace",
+   "58": "lace",
+   "59": "lace"
+  },
+  "pl1310_skin00_BM": {
+   "22": "-",
+   "31": "-",
+   "32": "-",
+   "43": "-",
+   "46": "skin face",
+   "66": "-",
+   "70": "eyes",
+   "74": "lips",
+   "92": "-",
+   "93": "details"
+  },
+  "pl1310_skin01_BM": {
+   "1": "skin chest",
+   "13": "pistol",
+   "2": "skin arms",
+   "36": "details",
+   "39": "details",
+   "5": "skin arms",
+   "50": "hat",
+   "54": "skull badge",
+   "56": "details",
+   "72": "hat",
+   "8": "vest",
+   "9": "shirt"
+  }
+ }
+}
