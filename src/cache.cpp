@@ -55,7 +55,7 @@ static DWORD WINAPI run(void *param) {
     uint64_t now = filetime(ft);
     std::set<std::string> used;
     EnterCriticalSection(&redirectLock);
-    for (const auto &file : jillFiles)
+    for (const auto &file : transferFiles)
         used.insert(full_lower(file));
     for (const auto &r : redirects)
         for (const std::string &p : r.second)

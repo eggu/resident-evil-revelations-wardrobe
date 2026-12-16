@@ -15,8 +15,8 @@ extern CRITICAL_SECTION guiLock, redirectLock;
 inline bool readable(const void *p, size_t n) { return memory_readable(p, n); }
 
 // selection.cpp
-extern std::vector<std::string> jillFiles;
-void jill_variants(std::vector<Character> &characters);
+extern std::vector<std::string> transferFiles;
+void costume_transfers(std::vector<Character> &characters);
 extern std::vector<Character> tree; // render thread after startup
 extern uint64_t scannedTree;        // the Wardrobe tree's signature at the last scan
 extern const std::vector<PawnOwner> *gameOwners; // pawn folder owners from the game's player archives (first scan on)

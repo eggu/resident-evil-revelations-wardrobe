@@ -39,9 +39,9 @@ Parts and Repaint show right away. Your choices are saved in `scripts\RERev.Ward
 
 **Settings tab**: the panel key, version and log file, and the cache. Archives that Wardrobe composes are kept in `Wardrobe\_cache`. When the folder grows past the limit (`LimitMB` under `[Cache]`, 4096 MB by default, 0 for no limit), the least recently used files are deleted first. **Clear cache** deletes every file the game is not using right now; they are made again when needed.
 
-### Jill's Diver mods on Beach
+### Wearing a mod on another costume
 
-Costume mods for Jill's Diver (1010) also appear in Beach's (1110) Mod list as `<mod name> (1010)`. Only mods whose skeleton matches both costumes are listed.
+A costume mod also appears in the Mod lists of the same character's other costumes as `<mod name> (<costume name>)`. For example, a mod for Jill's Diver (1010) is listed on Beach (1110), Scuba Gear (1210) and Pirate (1310) as `<mod name> (Diver)`. The chosen costume keeps its motions and game data; only the model and textures come from the mod. Only mods whose skeleton matches both costumes are listed.
 
 ## Adding costume mods
 

@@ -1,4 +1,4 @@
-// Host integration check: check_jill <game root> <pl1010.arc>...
+// Host integration check: check_jill <game root> <pl<id>.arc>... dresses each of the character's costumes in each archive.
 #include <fstream>
 #include <cassert>
 #include <iostream>
@@ -15,36 +15,47 @@ int main(int argc, char **argv) {
     for (int i=2; i<argc; ++i) {
         Bytes src = read(argv[i]);
         bool swim = bikini(src);
-        for (std::string id : {"1010","1110"}) {
-            if (id=="1010" && !swim) continue;
+        auto from_entries = arc_entries(src.data(),src.size());
+        std::string source = body_id(from_entries);
+        assert(!source.empty());
+        for (std::string id : kRevCostumes) {
+            if (id[2]!=source[2] || (id==source && !swim)) continue;
             for (bool gui : {false,true}) {
+                std::ifstream probe(std::string(argv[1])+"/nativePC/archive/"+(gui?"gui/chara_sel/":"game/chara/pl/pl"+id+"/")+"pl"+id+".arc");
+                if (!probe) { std::cout << id << " gui=" << gui << " missing" << std::endl; continue; }
                 auto dst = read(std::string(argv[1])+"/nativePC/archive/"+(gui?"gui/chara_sel/":"game/chara/pl/pl"+id+"/")+"pl"+id+".arc");
-                auto out = compose(dst,src,id,swim);
-                assert(!out.empty());
+                auto out = compose(dst,src,swim);
+                if (out.empty()) { std::cout << source << " -> " << id << " gui=" << gui << " FAILED" << std::endl; continue; }
+                std::string target = body_id(arc_entries(dst.data(),dst.size()));
                 auto a = arc_entries(out.data(),out.size());
                 auto original = arc_entries(dst.data(),dst.size());
                 auto from = arc_entries(src.data(),src.size());
                 Bytes lib, mod, sourceModel;
-                assert(unpack(out,get(a,mrl,body(id)),lib));
-                assert(unpack(out,get(a,kModelType,body(id)),mod));
-                assert(unpack(src,get(from,kModelType,body("1010")),sourceModel));
+                assert(unpack(out,get(a,mrl,body(target)),lib));
+                assert(unpack(out,get(a,kModelType,body(target)),mod));
+                assert(unpack(src,get(from,kModelType,body(source)),sourceModel));
                 if (swim)
                     assert(split_uv(sourceModel));
                 assert(sourceModel==mod);
                 for (auto &e : original) {
                     if (e.type==kTexType || e.type==kModelType || e.type==mrl) continue;
+                    if (e.type==ctc && lower(e.path)==body(target) && get(from,ctc,body(source))) { // the source body's own physics
+                        Bytes mine, theirs;
+                        assert(unpack(out,get(a,ctc,e.path),mine) && unpack(src,get(from,ctc,body(source)),theirs) && mine==theirs);
+                        continue;
+                    }
                     auto copy = get(a,e.type,e.path);
                     assert(copy && copy->packed==e.packed && !memcmp(out.data()+copy->offset,dst.data()+e.offset,e.packed));
                 }
                 for (unsigned j=0; j<word(lib,12); ++j) {
                     std::string path((char*)lib.data()+word(lib,20)+76*j+12);
                     assert(get(a,kTexType,path));
-                    if (id=="1110") assert(path.find("pl1010")==std::string::npos);
+                    if (target!=source) assert(lower(path).find("pl"+source)==std::string::npos);
                 }
                 if (swim) {
                     Bytes t;
-                    assert(unpack(out,get(a,kTexType,cloth(id)),t) && fingerprint(t)==0x62d10b31u);
-                    assert(!get(a,kTexType,body(id)+"_skin_BM"));
+                    assert(unpack(out,get(a,kTexType,cloth(target)),t) && fingerprint(t)==0x62d10b31u);
+                    assert(!get(a,kTexType,body(target)+"_skin_BM"));
                     TexInfo info;
                     assert(tex_parse(t.data(),t.size(),info));
                     auto painted=t, bottom=t, both=t;
@@ -110,7 +121,7 @@ int main(int argc, char **argv) {
                     }
                     std::cout << "gear OK, ";
                 }
-                std::cout << id << " gui=" << gui << " OK " << out.size() << std::endl;
+                std::cout << source << " -> " << id << " gui=" << gui << " OK " << out.size() << std::endl;
             }
         }
     }

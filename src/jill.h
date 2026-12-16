@@ -1,11 +1,11 @@
-// Rev1 Jill: keep the destination's motion, physics, GUI and game data.
-// Only substitute the body, material library and its referenced textures.
+// Rev1: one costume's body in another costume of the same character (and the Jill Bikini mod's split atlas).
+// Keep the destination's motion, GUI and game data; substitute the body, material library and its textures.
 #pragma once
 #include "scene_compose.h"
 #include "costumes.h"
 
 namespace jill {
-constexpr uint32_t mrl = 0x2749c8a8;
+constexpr uint32_t mrl = 0x2749c8a8, ctc = 0x535d969f; // ctc: cloth and chain physics
 using Bytes = std::vector<uint8_t>;
 inline std::string body(const std::string &id) { return "model\\chara\\pl\\pl" + id + "\\pl" + id; }
 inline const ArcEntry *get(const std::vector<ArcEntry> &entries, uint32_t type, const std::string &name) {
@@ -25,16 +25,17 @@ inline uint32_t word(const Bytes &b, size_t pos) {
 // MOD d2 has 24-byte joints, two 4x4 matrix arrays, then a 256-byte
 // ID-to-index map. Diver and Beach order joints differently.
 inline bool skeleton(const Bytes &mod, std::vector<int> &parents) {
-    if (mod.size() < 0x84 || memcmp(mod.data(), "MOD\0\xd2\0\x54\0", 8))
+    if (mod.size() < 0x84 || memcmp(mod.data(), "MOD\0\xd2\0", 6) || mod[7])
         return false;
+    unsigned n = mod[6];
     size_t at = word(mod, 0x24);
-    if (at > mod.size() || mod.size()-at < 84*(24+128)+256)
+    if (!n || at > mod.size() || mod.size()-at < n*(24+128)+256)
         return false;
-    size_t ids = at + 84*(24+128);
+    size_t ids = at + n*(24+128);
     parents.assign(256,-2);
-    for (unsigned i=0; i<84; ++i) {
+    for (unsigned i=0; i<n; ++i) {
         unsigned id = mod[at+24*i], parent = mod[at+24*i+1];
-        if (mod[ids+id] != i || (parent >= 84 && parent != 255))
+        if (mod[ids+id] != i || (parent >= n && parent != 255))
             return false;
         parents[id] = parent == 255 ? -1 : mod[at+24*parent];
     }
@@ -108,18 +109,37 @@ inline bool split_atlas(Bytes &data) {
     }
     return true;
 }
-inline Bytes compose(const Bytes &target, const Bytes &source, const std::string &id, bool swim) {
-    if ((id != "1110" && id != "1010") || (swim && !bikini(source)))
-        return {};
+// The costume id of an archive's body: its main model, model\chara\pl\pl<id>\pl<id>. Some costumes wear another's
+// body under that costume's name (1400 wears 1000's, 1250 1150's), so this is not always the archive's own number.
+inline std::string body_id(const std::vector<ArcEntry> &entries) {
+    const ArcEntry *e = arc_main_model(entries);
+    std::string id = e && e->path.size() == body("0000").size() ? lower(e->path).substr(17, 4) : "";
+    return !id.empty() && lower(e->path) == body(id) ? id : "";
+}
+// Costumes of one character play the same motions. Joints from 100 up are cloth and hair chains the costume's own
+// physics move (Pirate adds a hat joint 103 and hangs 102 elsewhere; Scuba Gear has no ponytail 100-102), so only the
+// joints below 100 must agree. The game itself runs chain physics over bodies lacking some of their joints (Scuba
+// Gear and Jessica's 1230 load Diver's).
+inline bool same_frame(const std::vector<int> &a, const std::vector<int> &b) {
+    return std::equal(a.begin(), a.begin()+100, b.begin());
+}
+// Dresses the target costume archive (game or select screen) in the source archive's body: its model, material
+// library and textures, renamed to the target's body. The target keeps its motions and game data; its own cloth
+// physics give way to the source body's when both have one under their body's name.
+inline Bytes compose(const Bytes &target, const Bytes &source, bool swim) {
     auto dst = arc_entries(target.data(), target.size()), src = arc_entries(source.data(), source.size());
-    auto model = get(src, kModelType, body("1010")), material = get(src, mrl, body("1010"));
+    std::string from = body_id(src), id = body_id(dst);
+    if (from.empty() || id.empty() || from[2] != id[2] || (swim && (from != "1010" || !bikini(source))))
+        return {};
+    auto model = get(src, kModelType, body(from)), material = get(src, mrl, body(from));
     auto dstModel = get(dst, kModelType, body(id)), dstMaterial = get(dst, mrl, body(id));
     Bytes mod, lib;
-    std::vector<int> from, to;
-    if (!dstModel || !dstMaterial || !unpack(source, model, mod) || !skeleton(mod, from) ||
-        !unpack(target, dstModel, mod) || !skeleton(mod, to) || from != to || !unpack(source, material, lib) ||
+    std::vector<int> fromJoints, to;
+    if (!dstMaterial || !unpack(source, model, mod) || !skeleton(mod, fromJoints) ||
+        !unpack(target, dstModel, mod) || !skeleton(mod, to) || !same_frame(fromJoints, to) || !unpack(source, material, lib) ||
         lib.size() < 28 || memcmp(lib.data(), "MRL\0", 4))
         return {};
+    auto srcCtc = get(src, ctc, body(from)), dstCtc = srcCtc ? get(dst, ctc, body(id)) : nullptr;
     Bytes splitModel;
     std::vector<Bytes> maps;
     if (swim) {
@@ -143,7 +163,7 @@ inline Bytes compose(const Bytes &target, const Bytes &source, const std::string
             mapped = cloth(id);
             foundCloth = true;
         } else {
-            for (size_t pos=0; (pos=lower(mapped).find("pl1010",pos)) != std::string::npos; pos+=6)
+            for (size_t pos=0; (pos=lower(mapped).find("pl"+from,pos)) != std::string::npos; pos+=6)
                 mapped.replace(pos, 6, "pl"+id);
             // Separate the mod's maps from stock Parts and saved whole-map tints.
             if (swim && mapped.find(body(id)) == 0)
@@ -190,6 +210,10 @@ inline Bytes compose(const Bytes &target, const Bytes &source, const std::string
                 pieces.push_back({renamed,splitModel.data()});
                 continue;
             }
+            pieces.push_back({renamed,source.data()});
+        } else if (&e == dstCtc) {
+            ArcEntry renamed = *srcCtc;
+            renamed.path = e.path;
             pieces.push_back({renamed,source.data()});
         } else if (&e == dstMaterial) {
             pieces.insert(pieces.end(), textures.begin(), textures.end());

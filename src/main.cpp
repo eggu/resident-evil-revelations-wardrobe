@@ -11,7 +11,7 @@
 #include "MinHook.h"
 #include "wardrobe.h"
 
-const char *const kVersion = "RERev Wardrobe 1.0.0";
+const char *const kVersion = "RERev Wardrobe 1.1.0";
 
 char iniPath[MAX_PATH];
 static char logPath[MAX_PATH];

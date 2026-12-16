@@ -239,7 +239,7 @@ void scan_costumes() {
         if (!ch.costumes.empty())
             next.push_back(std::move(ch));
     }
-    jill_variants(next);
+    costume_transfers(next);
     for (Character &ch : next) {
         const std::string &chName = ch.name;
         for (Costume &co : ch.costumes) {
