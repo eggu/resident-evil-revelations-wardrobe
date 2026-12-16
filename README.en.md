@@ -26,7 +26,7 @@ Skip this if the game folder (the folder with `rerev.exe`) already has `winmm.dl
 
 ## Usage
 
-Press **F9** in game to open and close the panel. To use another key, change `PanelKey` under `[Keys]` in `scripts\RERev.Wardrobe.ini` (`F1`–`F24` or a single letter or digit) and restart the game.
+Press **F8** in game to open and close the panel. To use another key, change `PanelKey` under `[Keys]` in `scripts\RERev.Wardrobe.ini` (`F1`–`F24` or a single letter or digit) and restart the game.
 
 **Wardrobe tab**
 
@@ -49,7 +49,7 @@ Costume mods go into the Wardrobe folder instead of overwriting game files, so y
 
 1. Download a costume mod and **extract** it with 7-Zip or Windows (right-click → Extract). `.zip`, `.7z` and `.rar` files cannot be read as they are.
 2. Move the extracted folder as it is into `Wardrobe\_mods` in the game folder (create the folder if it is missing). Example: `Wardrobe\_mods\My Costume Mod\…`. Even if the mod's instructions say to copy it into `nativePC`, do not rearrange its files or copy them into the game folder.
-3. Start the game, press **F9**, pick the character and costume the mod changes, and select the mod in the **Mod** list. It is listed by folder name; a mod with several options is listed once per option. If the mod includes files for the character select screen, they are used too.
+3. Start the game, press **F8**, pick the character and costume the mod changes, and select the mod in the **Mod** list. It is listed by folder name; a mod with several options is listed once per option. If the mod includes files for the character select screen, they are used too.
 
 If a mod does not appear in the list:
 

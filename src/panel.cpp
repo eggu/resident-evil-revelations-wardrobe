@@ -8,8 +8,8 @@
 #include "ui_flow.h"
 #include "wardrobe.h"
 
-unsigned panelKey = VK_F9;
-static char panelKeyName[32] = "F9";
+unsigned panelKey = VK_F8;
+static char panelKeyName[32] = "F8";
 LONG panel = 0;
 
 // ---- Settings ----
@@ -25,12 +25,12 @@ static unsigned parse_key(const char *name) {
 }
 void load_settings() {
     char key[32];
-    GetPrivateProfileStringA("Keys", "PanelKey", "F9", key, sizeof key, iniPath);
+    GetPrivateProfileStringA("Keys", "PanelKey", "F8", key, sizeof key, iniPath);
     if (unsigned vk = parse_key(key)) {
         panelKey = vk;
         snprintf(panelKeyName, sizeof panelKeyName, "%s", key);
     } else
-        log_line("Invalid PanelKey; F9 used");
+        log_line("Invalid PanelKey; F8 used");
 }
 
 // ---- Opening and closing ----
