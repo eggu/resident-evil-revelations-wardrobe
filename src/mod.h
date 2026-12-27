@@ -71,6 +71,7 @@ void cache_added(const std::string &file);   // a new cache file was written: pa
 bool cache_clear();                          // every cache file not in use goes (on a thread); false while a check runs
 std::string cache_status();                  // the last "Clear cache" result, for the panel
 bool cache_file(const std::string &path);    // the file is in Wardrobe\_cache
+bool source_info(const std::string &file, WIN32_FILE_ATTRIBUTE_DATA &info); // size and time for a made archive's name (a cache file: no time)
 void cache_info(uint64_t &bytes, unsigned &files, uint64_t &limit); // as of the last scan and new files since
 void cache_set_limit(int mb);                // saved to [Cache] LimitMB, applied at once; 0: no limit
 uint64_t stockings_looks_bytes();            // the generated stockings' looks (their own cache, stocking_cache.h)
@@ -103,6 +104,7 @@ void parts_scan(const std::string &root, const std::vector<Character> &tree);
 void parts_draw(const Character &ch, const Costume &co); // inside the panel's two-column table, after the costume's rows
 struct SkinPaint;
 bool parts_skin_original(const Costume &co);
+std::string parts_suit_section(const Character &ch, const Costume &co); // the INI section of the worn mod's own parts; empty: it has none
 std::string parts_skin_stamp(const std::string &character, const std::string &costume);
 std::vector<SkinPaint> parts_skin_paints(const std::string &character, const std::string &costume, const std::string &texture);
 void parts_frame(const std::vector<Character> &tree);    // every Present
@@ -140,17 +142,17 @@ bool loaded_archive(const Costume& co,const std::string& expected,bool prefix=fa
 void wardrobe_redirect(const Costume& co); // selection.cpp: the redirect table again, textures left as they are
 
 void tints_restore_for(const Character& ch,const Costume& co);
-// Presets (presets.cpp): a costume's named looks, shared by its mods; rows in the panel's table after the mod's.
+// Costume presets (presets.cpp): a costume's named looks, each with its mod; rows in the panel's table after the mod's.
 void presets_draw(const std::string& root,const Character& ch,const Costume& co);
+bool select_mod(const Character &ch, const Costume &co, const std::string &name); // selection.cpp: false when it has no such mod
 void presets_frame(const std::string& root,const std::vector<Character>& tree); // every Present: "(shuffle)" draws at a scene load
+// selection.cpp: folder names are in the system's code page, the panel and the clipboard in UTF-8.
+std::string utf8(const std::string &ansi);
+std::string ansi(const std::string &utf8);
 void presets_reload(); // selection.cpp: Parts and Tint read their INI sections again
-std::string presets_worn(const Character &ch, const Costume &co); // the variant whose look the costume's sections hold
-// The selection went from one variant to another ("" to: shuffle): the look of `from` is put away, that of `to` taken out.
-void presets_variant_changed(const std::string &root, const Character &ch, const Costume &co, const std::string &from, const std::string &to, bool fromShuffle);
+// The Mod list went from one choice to another ("(shuffle)" is one): the Repaint of `from` is put away, that of `to` taken out.
+void presets_variant_changed(const Character &ch, const Costume &co, const std::string &from, const std::string &to);
 std::string shuffle_worn(const std::string &costume); // redirect.cpp: the variant a shuffling costume was drawn as last, or empty
-std::vector<std::string> presets_list(const std::string &root, const Character &ch, const Costume &co);
-bool presets_figure_on(const std::string &root, const Character &ch, const Costume &co, const std::string &name); // while a figure shows
-void presets_figure_off(const Character &ch, const Costume &co); // the costume's look from before
 unsigned costume_opens(const Costume& co); // redirect.cpp: how often the game has opened the costume's archives
 
 bool archive_loaded_from(const std::string& key,const std::string& file);

@@ -11,7 +11,7 @@
 #include "MinHook.h"
 #include "wardrobe.h"
 
-const char *const kVersion = "RERev Wardrobe 1.1.0";
+const char *const kVersion = "RERev Wardrobe 1.2.0";
 
 char iniPath[MAX_PATH];
 static char logPath[MAX_PATH];
@@ -56,6 +56,7 @@ static DWORD WINAPI install(void *) {
     install_device_capture(); // first: the game creates its device soon after it starts
     create_folders();
     tints_init();
+    body_shape_init();
     scan_costumes();
     scannedTree = costumes_signature();
     char line[64];

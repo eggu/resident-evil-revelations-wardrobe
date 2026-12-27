@@ -8,6 +8,7 @@
 #include "imgui_impl_dx9.h"
 #include "imgui_impl_win32.h"
 #include "hook_chain.h"
+#include "lang.h"
 #include "wardrobe.h"
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND, UINT, WPARAM, LPARAM);
 
@@ -86,7 +87,7 @@ static bool install_input() {
     return okay;
 }
 static LRESULT CALLBACK window_proc(HWND window, UINT msg, WPARAM wp, LPARAM lp) {
-    if (inputReady && guiReady && (msg == WM_KEYUP || msg == WM_KEYDOWN) && wp == panelKey)
+    if (inputReady && guiReady && (msg == WM_KEYUP || msg == WM_KEYDOWN) && wp == panelKey && !typing)
         return 0;
     if (capturing()) {
         EnterCriticalSection(&guiLock);
@@ -114,7 +115,7 @@ static void to_back_buffer(ImDrawData *data, int width, int height) {
     data->DisplaySize = ImVec2((float)width, (float)height);
 }
 static void draw_frame(IDirect3DDevice9 *device) {
-    if (!panel)
+    if (!panel && !note_showing())
         return;
     // ImGui runs on a clean FPU; the game's x87/SSE state is restored before returning.
     alignas(16) static unsigned char fpu[512];
@@ -122,7 +123,10 @@ static void draw_frame(IDirect3DDevice9 *device) {
     ImGui_ImplDX9_NewFrame();
     ImGui_ImplWin32_NewFrame();
     ImGui::NewFrame();
-    draw_panel();
+    if (panel)
+        draw_panel();
+    if (note_showing())
+        draw_note();
     ImGui::Render();
     // ImGui_ImplDX9_RenderDrawData saves and restores the device state itself; only the targets are swapped here.
     IDirect3DSurface9 *back = nullptr, *target = nullptr, *depth = nullptr;
@@ -155,6 +159,24 @@ typedef HRESULT(WINAPI *PresentFn)(IDirect3DDevice9 *, const RECT *, const RECT 
 typedef HRESULT(WINAPI *ResetFn)(IDirect3DDevice9 *, D3DPRESENT_PARAMETERS *);
 static PresentFn originalPresent;
 static ResetFn originalReset;
+// The built-in 13 px font at scale 1, with Hangul merged in from the first Windows font that has it.
+static void load_fonts() {
+    ImFontAtlas *fonts = ImGui::GetIO().Fonts;
+    fonts->AddFontDefault();
+    char folder[MAX_PATH];
+    if (!GetWindowsDirectoryA(folder, sizeof folder))
+        return;
+    for (const char *name : {"malgun.ttf", "NanumGothic.ttf", "gulim.ttc"}) {
+        const std::string path = std::string(folder) + "\\Fonts\\" + name;
+        ImFontConfig config;
+        config.MergeMode = true, config.OversampleH = 1, config.PixelSnapH = true;
+        if (GetFileAttributesA(path.c_str()) == INVALID_FILE_ATTRIBUTES || !fonts->AddFontFromFileTTF(path.c_str(), 15, &config, fonts->GetGlyphRangesKorean()))
+            continue;
+        koreanFont = true;
+        return log_line(("Korean font: " + path).c_str());
+    }
+    log_line("No Korean font in the Windows Fonts folder: the panel stays English");
+}
 static void init_gui(IDirect3DDevice9 *device) {
     guiAttempted = true;
     D3DDEVICE_CREATION_PARAMETERS p{};
@@ -164,7 +186,7 @@ static void init_gui(IDirect3DDevice9 *device) {
     ImGui::CreateContext();
     ImGui::GetIO().IniFilename = nullptr;
     ImGui::StyleColorsDark();
-    ImGui::GetIO().Fonts->AddFontDefault(); // the built-in 13 px font at scale 1, as RE5 Partner AI's panel
+    load_fonts();
     gameWindow = p.hFocusWindow;
     if (!ImGui_ImplWin32_Init(gameWindow) || !ImGui_ImplDX9_Init(device))
         return log_line("ImGui initialization failed");
@@ -184,6 +206,7 @@ static HRESULT WINAPI present(IDirect3DDevice9 *device, const RECT *src, const R
         liveDevice = device;
         release_retired();
         live_frame();
+        shape_frame();
         stockings_frame(tree);
         parts_frame(tree);
         tints_frame(tree);

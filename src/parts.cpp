@@ -7,7 +7,8 @@
 #include <cstring>
 #include "imgui.h"
 #include "ui_flow.h"
-#include "mod.h"
+#include "lang.h"
+#include "wardrobe.h"
 #include "parts.h"
 #include "jill.h"
 #include "stockings_gen.h"
@@ -432,7 +433,7 @@ static int part_controls(Part &p) {
     ImGui::SetNextItemWidth(-FLT_MIN);
     changed |= ImGui::SliderFloat("##opacity", &percent, 0, 100, "%.0f%%", ImGuiSliderFlags_AlwaysClamp) ? kChangedOpacity : 0;
     if (ImGui::IsItemHovered())
-        ImGui::SetTooltip("Opacity: 0%% keeps the original colors, 100%% shows the full recolor.");
+        ImGui::SetTooltip(tr("Opacity: 0%% keeps the original colors, 100%% shows the full recolor."));
     if (changed) {
         p.on = isOn, p.dirty = true;
         memcpy(p.rgb, shown, sizeof p.rgb);
@@ -452,7 +453,7 @@ static void reset_part(const CostumeParts &c, Part &p) {
 static bool reset_menu() {
     bool reset = false;
     if (ImGui::BeginPopupContextItem("reset")) {
-        reset = ImGui::MenuItem("Reset");
+        reset = ImGui::MenuItem(tr("Reset"));
         ImGui::EndPopup();
     }
     return reset;
@@ -479,7 +480,7 @@ static void group_rows(CostumeParts &c, Part &g) {
     ImGui::TableNextRow();
     ImGui::TableNextColumn();
     ImGui::AlignTextToFramePadding();
-    bool open = ImGui::TreeNode(g.def.name.c_str());
+    bool open = open_section(g.def.name.c_str());
     if (reset_menu()) { // the group and every member
         reset_part(c, g);
         for (Part &m : c.parts)
@@ -529,13 +530,13 @@ static void parts_tree(CostumeParts &c, const char *title, bool original) {
     for (const Part &p : c.parts)
         on += p.on && !p.group && (original || !skin_part(p));
     char label[64];
-    snprintf(label, sizeof label, "%s (%d)###parts", title, on);
-    bool open = ImGui::TreeNode(label);
+    snprintf(label, sizeof label, "%s (%d)###parts", tr(title), on);
+    bool open = open_section(label);
     ImGui::TableNextColumn();
     if (open) {
-        ImGui::TextDisabled("Recolored on the texture; right-click a name to reset it.");
-        flow(button_width("Reset all"));
-        if (ImGui::SmallButton("Reset all")) {
+        ImGui::TextDisabled("%s", tr("Recolored on the texture; right-click a name to reset it."));
+        flow(button_width(tr("Reset all")));
+        if (ImGui::SmallButton(tr("Reset all"))) {
             if (c.swim)
                 for (Part &p : c.parts)
                     reset_part(c, p);
@@ -561,10 +562,20 @@ static void parts_tree(CostumeParts &c, const char *title, bool original) {
     }
     ImGui::PopID();
 }
+std::string parts_suit_section(const Character &ch, const Costume &co) {
+    const CostumeParts *suit = co.shuffle || co.variants[co.selected].bikini ? find_costume_parts(ch.name, co.name, true) : nullptr;
+    return suit ? section_of(*suit) : "";
+}
+// While shuffling: the archive last read for the costume (played or on the select screen) is the Bikini's.
+static bool wears_bikini(const Character &ch, const Costume &co) {
+    return std::any_of(co.variants.begin(), co.variants.end(), [&](const Variant &v) {
+        return v.bikini && loaded_archive(co, variant_dir(costumeRoot, ch.name, co.name, v) + "\\", true);
+    });
+}
 void parts_draw(const Character &ch, const Costume &co) {
     bool bikini = !co.shuffle && co.variants[co.selected].bikini;
-    if (CostumeParts *suit = find_costume_parts(ch.name, co.name, true); suit && (bikini || co.shuffle)) {
-        parts_tree(*suit, co.shuffle ? "Bikini parts" : "Parts", false);
+    if (CostumeParts *suit = find_costume_parts(ch.name, co.name, true); suit && (bikini || (co.shuffle && wears_bikini(ch, co)))) {
+        parts_tree(*suit, "Bikini parts", false);
         sync_bikini(*suit);
     }
     if (bikini)
@@ -576,9 +587,9 @@ void parts_draw(const Character &ch, const Costume &co) {
         ImGui::TableNextRow();
         ImGui::TableNextColumn();
         ImGui::AlignTextToFramePadding();
-        ImGui::TextDisabled("Parts");
+        ImGui::TextDisabled("%s", tr("Parts"));
         ImGui::TableNextColumn();
-        ImGui::TextDisabled("Original costume only. Use Repaint for this mod (whole textures).");
+        ImGui::TextWrapped("%s", tr("Original costume only. Use Repaint for this mod (whole textures)."));
         return;
     }
     parts_tree(*c, "Parts", parts_skin_original(co));

@@ -234,7 +234,7 @@ static unsigned hash(const std::string &text, unsigned h = 2166136261u) {
 // The archive to open for a figure showing `costume`'s archive, made once per costume archive and kept in _cache.
 static std::string composed(const Figure &fig, const std::string &figureFile, const std::string &costumeFile) {
     WIN32_FILE_ATTRIBUTE_DATA info;
-    if (!GetFileAttributesExA(costumeFile.c_str(), GetFileExInfoStandard, &info))
+    if (!source_info(costumeFile, info))
         return "";
     char name[64];
     snprintf(name, sizeof name, "-%08x.arc", hash(lower(costumeFile), info.nFileSizeLow ^ info.ftLastWriteTime.dwLowDateTime ^ info.ftLastWriteTime.dwHighDateTime));
@@ -263,7 +263,7 @@ static std::string lit(const std::string &key, const std::string &source) {
         sscanf(pose.c_str() + pose.find(':') + 1, "%u:%f", &f.motion, &f.frame);
     WIN32_FILE_ATTRIBUTE_DATA info;
     if ((percent >= 100 && f.lights.empty() && pose.empty() && f.height == 0 && !f.hideProps && !f.hideScenery) ||
-        !GetFileAttributesExA(source.c_str(), GetFileExInfoStandard, &info))
+        !source_info(source, info))
         return "";
     std::string settings = std::to_string(percent) + "|" + pose + "|" + std::to_string(f.hideProps) + std::to_string(f.hideScenery);
     if (f.height != 0)
@@ -349,7 +349,7 @@ static std::string slot_composed(const Figure &fig, const std::string &key, cons
     unsigned h = 2166136261u;
     for (const std::string &file : {base, costume}) {
         WIN32_FILE_ATTRIBUTE_DATA info;
-        if (!GetFileAttributesExA(file.c_str(), GetFileExInfoStandard, &info))
+        if (!source_info(file, info))
             return "";
         h = hash(lower(file), h ^ info.nFileSizeLow ^ info.ftLastWriteTime.dwLowDateTime ^ info.ftLastWriteTime.dwHighDateTime);
     }

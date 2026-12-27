@@ -9,13 +9,6 @@ char liveStatus[200];
 void live_frame() {}
 void release_retired() {}
 
-// presets.cpp: named looks per mod (needs Parts and Tint first)
-void presets_draw(const std::string &, const Character &, const Costume &) {}
-void presets_frame(const std::string &, const std::vector<Character> &) {}
-std::string presets_worn(const Character &, const Costume &) { return ""; }
-void presets_variant_changed(const std::string &, const Character &, const Costume &, const std::string &, const std::string &, bool) {}
-
-
 // stockings.cpp, clothes.cpp: generated stockings, glasses and the clothes option (RE5 costumes' meshes); Parts asks
 // whether stockings cover the hands: they never do
 void stockings_scan(const std::string &, const std::vector<Character> &) {}

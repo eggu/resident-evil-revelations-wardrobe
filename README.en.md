@@ -1,6 +1,6 @@
 # RERev Wardrobe
 
-For Resident Evil Revelations (PC Steam). Change each character's costume and costume mods from an in-game panel, without overwriting game files. You can also recolor parts of the original costumes and repaint their textures.
+For Resident Evil Revelations (PC Steam). Change each character's costume and costume mods from an in-game panel, without overwriting game files. You can also recolor parts of the original costumes, repaint their textures and adjust the women's body shape, and save these choices as presets.
 
 [한국어](README.md)
 
@@ -28,16 +28,21 @@ Skip this if the game folder (the folder with `rerev.exe`) already has `winmm.dl
 
 Press **F8** in game to open and close the panel. To use another key, change `PanelKey` under `[Keys]` in `scripts\RERev.Wardrobe.ini` (`F1`–`F24` or a single letter or digit) and restart the game.
 
+The panel is in Korean or English, following the Windows language. **Language** on the **Settings** tab changes it.
+
 **Wardrobe tab**
 
-- Pick a character and a costume, then a variant from the **Mod** list. `original` is the game's own costume; the others are mods you added. `(shuffle)` picks `original` or one of the mods at random each time the game loads that costume (when there is at least one mod). Untick a variant in the list to leave it out of the shuffle.
+- Pick a character and a costume, then a variant from the **Mod** list. `original` is the game's own costume; the others are mods you added. `(shuffle)` picks `original` or one of the mods at random each time the game loads that costume (when there is at least one mod). Untick a variant in the list to leave it out of the shuffle. After adding or changing mods while the game runs, press **Rescan**.
+- On the character select screen, the **-** and **=** keys pick the previous and the next mod without opening the panel. Change them with `PreviousModKey` and `NextModKey` under `[Keys]` in `scripts\RERev.Wardrobe.ini`, or turn one off with `off` (applied when the game restarts).
+- **Preset**: saves and restores the costume's mod, body shape, parts and repaint together. Type a name and press **Save as** to make one. **Random** applies one of your presets, and `(shuffle)` picks another each time the game loads the costume. **Export** and **Import** pass presets through the clipboard. Presets are kept in `Wardrobe\_presets`, and are also offered on the same character's other costumes that can wear their mod.
 - The character select screen model changes right away. During gameplay, the costume changes when the game loads it again (the next stage or scene load).
+- **Body shape** (Jill, Jessica and Rachael): sliders for bust, waist, hips, thighs and calves. Clothes follow the body. The model changes as you move a slider, on the character select screen and during gameplay. The shape is kept for the costume, whatever mod it wears; **Reset** returns the original body. Far from 100%, loose clothes or gear may pass through the body when moving.
 - **Parts**: change the color and opacity of each part of an original costume (`original`: clothes, gear, hair and so on). With `original` selected, expand **skin** to adjust the exposed skin too. Right-click a name to reset it.
-- **Repaint**: paint a texture of the current costume in any color, white included. **tint** mode multiplies the texture's colors instead. Textures handled by Parts on an original costume are not repainted.
+- **Repaint**: paint a texture of the current costume in any color, white included. Colors are remembered separately for each mod. **tint** mode multiplies the texture's colors instead. Textures handled by Parts on an original costume are not repainted.
 
 Parts and Repaint show right away. Your choices are saved in `scripts\RERev.Wardrobe.ini`.
 
-**Settings tab**: the panel key, version and log file, and the cache. Archives that Wardrobe composes are kept in `Wardrobe\_cache`. When the folder grows past the limit (`LimitMB` under `[Cache]`, 4096 MB by default, 0 for no limit), the least recently used files are deleted first. **Clear cache** deletes every file the game is not using right now; they are made again when needed.
+**Settings tab**: the language, the panel key, version and log file, and the cache. Archives that Wardrobe composes are kept in `Wardrobe\_cache`. When the folder grows past the limit (`LimitMB` under `[Cache]`, 4096 MB by default, 0 for no limit), the least recently used files are deleted first. Two minutes after your last change, older copies made for earlier body shapes are deleted too; the last one before the current is kept. **Clear cache** deletes every file the game is not using right now; they are made again when needed.
 
 ### Wearing a mod on another costume
 
@@ -56,7 +61,7 @@ If a mod does not appear in the list:
 - It was not extracted, or its folder is not directly inside `Wardrobe\_mods`.
 - It is not a costume mod (a DLL/ASI tool, or a game-wide sound or texture pack). Install it as its own instructions say.
 - Game-wide packs that change many costumes at once (9 or more) are not added.
-- If you changed files inside a mod folder while the game was running, restart the game.
+- If you changed files inside a mod folder while the game was running, press **Rescan** in the panel.
 
 Alternatively, put a mod's `.arc` file into a folder you create:
 
@@ -86,12 +91,12 @@ The `_parts` folders hold the Parts data; do not delete them.
 ## Known limitations
 
 - Parts is available only for the game's original costumes. Costume mods are not split into parts, so Repaint paints the whole chosen texture in one color.
-- The panel is in English only.
+- When presets are shuffled, colors change at once but the mod's model changes the next time the costume loads.
 - If the game executable is not the expected version, the instant select screen update and costume reload turn off, and a changed costume shows the next time the game loads it.
 
 ## Uninstall
 
-Close the game and delete `RERev.Wardrobe.asi`, `RERev.Wardrobe.ini`, `RERev.Wardrobe.log` and `RERev.Wardrobe.log.prev` from the `scripts` folder. If you do not need your mods any more, also delete the `Wardrobe` folder in the game folder. The game's own files are never changed.
+Close the game and delete `RERev.Wardrobe.asi`, `RERev.Wardrobe.ini`, `RERev.Wardrobe.log` and `RERev.Wardrobe.log.prev` from the `scripts` folder. If you do not need your mods and presets any more, also delete the `Wardrobe` folder in the game folder. The game's own files are never changed.
 
 ## Reporting problems
 

@@ -27,7 +27,7 @@ template <class Compose> static std::string cached(const std::string &key, const
     unsigned hash = 2166136261u;
     for (const std::string &file : files) {
         WIN32_FILE_ATTRIBUTE_DATA info;
-        if (!GetFileAttributesExA(file.c_str(), GetFileExInfoStandard, &info))
+        if (!source_info(file, info))
             return log_line((std::string(what) + " not composed, file missing: " + file).c_str()), "";
         sizes.push_back(info.nFileSizeLow);
         for (char c : lower(file) + std::to_string(info.nFileSizeLow ^ info.ftLastWriteTime.dwLowDateTime ^ info.ftLastWriteTime.dwHighDateTime))
@@ -225,7 +225,7 @@ static std::string npc_chain(const std::string &key, const std::string &base, co
         inputs.push_back(s.file), mix(s.opt.slot + "|" + s.opt.model + "|" + s.opt.nameAs + (s.opt.jointEx ? "|j" : "|-"));
     for (const std::string &file : inputs) {
         WIN32_FILE_ATTRIBUTE_DATA info;
-        if (!GetFileAttributesExA(file.c_str(), GetFileExInfoStandard, &info))
+        if (!source_info(file, info))
             return failed = "missing " + file, "";
         mix(lower(file) + std::to_string(info.nFileSizeLow ^ info.ftLastWriteTime.dwLowDateTime ^ info.ftLastWriteTime.dwHighDateTime));
     }
@@ -243,7 +243,7 @@ static std::string npc_chain(const std::string &key, const std::string &base, co
         std::vector<size_t> sizes;
         for (const std::string &file : files) {
             WIN32_FILE_ATTRIBUTE_DATA info;
-            sizes.push_back(GetFileAttributesExA(file.c_str(), GetFileExInfoStandard, &info) ? info.nFileSizeLow : 0);
+            sizes.push_back(source_info(file, info) ? info.nFileSizeLow : 0);
         }
         FILE *f = fopen(tmp.c_str(), "wb");
         bool written = f != nullptr;

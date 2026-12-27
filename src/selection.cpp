@@ -161,10 +161,13 @@ static std::vector<ModReady> read_mod(const std::string &folder, const std::vect
 }
 // Every downloaded mod's variants, a mod's folder read again only when its write time changed (the panel scans at every
 // open). ponytail: a change deep inside a mod's folder shows after a restart; dropping or renaming the folder at once.
+static bool readModsAgain = false; // "Rescan": every mod's folder, whatever its time says
 static std::vector<ModReady> scan_mods(const std::vector<PawnOwner> &owners) {
     static std::vector<std::pair<std::string, std::pair<uint64_t, std::vector<ModReady>>>> known; // folder -> (stamp, variants)
     std::vector<std::pair<std::string, std::pair<uint64_t, std::vector<ModReady>>>> next;
     std::vector<ModReady> out;
+    if (readModsAgain)
+        known.clear(), readModsAgain = false;
     WIN32_FIND_DATAA d;
     HANDLE h = FindFirstFileA((costumeRoot + "\\_mods\\*").c_str(), &d);
     std::vector<std::pair<std::string, uint64_t>> folders;
@@ -208,6 +211,7 @@ static void apply_selection() {
     shuffles.swap(sets);
     LeaveCriticalSection(&redirectLock);
 }
+static std::string chosen_name(const Costume &co) { return co.shuffle ? kShuffle : co.variants[co.selected].name; }
 void scan_costumes() {
     std::vector<Character> next;
     // The game's archives, listed once a scan (over a thousand files: listing them per costume made the panel slow to open).
@@ -273,6 +277,23 @@ void scan_costumes() {
     apply_selection();
     parts_scan(costumeRoot, tree);
     tints_scan(tree);
+    for (const Character &ch : tree) // a chosen mod whose folder went or came back: its Repaint is put away or taken out
+        for (const Costume &co : ch.costumes)
+            presets_variant_changed(ch, co, chosen_name(co), chosen_name(co));
+}
+static std::string recode(const std::string &s, UINT from, UINT to) {
+    std::wstring wide(s.size(), 0); // never more units than bytes
+    wide.resize(MultiByteToWideChar(from, 0, s.data(), (int)s.size(), &wide[0], (int)wide.size()));
+    std::string out(wide.size() * 4, 0);
+    out.resize(WideCharToMultiByte(to, 0, wide.data(), (int)wide.size(), &out[0], (int)out.size(), nullptr, nullptr));
+    return out;
+}
+std::string utf8(const std::string &s) { return recode(s, CP_ACP, CP_UTF8); }
+std::string ansi(const std::string &s) { return recode(s, CP_UTF8, CP_ACP); }
+void rescan_costumes() {
+    readModsAgain = true;
+    scan_costumes();
+    scannedTree = costumes_signature();
 }
 void presets_reload() { parts_scan(costumeRoot,tree);tints_scan(tree); }
 // The tick of a variant in the Mod list: off leaves it out of (shuffle). Saved by name ("Shuffle off").
@@ -289,9 +310,7 @@ void set_in_shuffle(const Character &ch, Costume &co, int index, bool in) {
 }
 // index -1 selects shuffle.
 void select_variant(const Character &ch, Costume &co, int index) {
-    bool wasShuffle = co.shuffle;
-    int was = co.selected;
-    std::string from = presets_worn(ch, co);
+    const std::string from = chosen_name(co);
     co.shuffle = index < 0;
     if (!co.shuffle)
         co.selected = index;
@@ -312,11 +331,27 @@ void select_variant(const Character &ch, Costume &co, int index) {
     char line[256];
     snprintf(line, sizeof line, "Selected %s/%s = %s", ch.name.c_str(), co.name.c_str(), name);
     log_line(line);
-    if (wasShuffle != co.shuffle || (!co.shuffle && was != co.selected)) // each variant keeps its own look
-        presets_variant_changed(costumeRoot, ch, co, from, co.shuffle ? "" : co.variants[index].name, wasShuffle);
+    presets_variant_changed(ch, co, from, name); // each choice keeps its own Repaint
     put_selection(ch, co);
 }
 
+// By name ("(shuffle)" too), for a preset; false when the costume has no such mod.
+bool select_mod(const Character &ch, const Costume &co, const std::string &name) {
+    for (Character &c : tree)
+        for (Costume &k : c.costumes) {
+            if (c.name != ch.name || k.name != co.name)
+                continue;
+            int index = name == kShuffle ? -1 : 0;
+            while (index >= 0 && index < (int)k.variants.size() && lower(k.variants[index].name) != lower(name))
+                index++;
+            if (index == (int)k.variants.size())
+                return false;
+            if (index < 0 ? !k.shuffle : k.shuffle || k.selected != index)
+                select_variant(c, k, index);
+            return true;
+        }
+    return false;
+}
 void wardrobe_refresh(const Character &ch,const Costume &co) {
     for(Character& c:tree) if(c.name==ch.name) for(Costume& k:c.costumes) if(k.name==co.name)
         return select_variant(c,k,k.shuffle?-1:k.selected);

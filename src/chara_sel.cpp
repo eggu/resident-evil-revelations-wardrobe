@@ -18,7 +18,7 @@ static unsigned fnv(const std::string &text, unsigned h = 2166136261u) {
 }
 static bool stamp(const std::string &file, unsigned &h) {
     WIN32_FILE_ATTRIBUTE_DATA info;
-    if (!GetFileAttributesExA(file.c_str(), GetFileExInfoStandard, &info))
+    if (!source_info(file, info))
         return false;
     h = fnv(lower(file) + std::to_string(info.nFileSizeLow ^ info.ftLastWriteTime.dwLowDateTime ^ info.ftLastWriteTime.dwHighDateTime), h);
     return true;

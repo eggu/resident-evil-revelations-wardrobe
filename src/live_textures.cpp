@@ -46,14 +46,19 @@ static int state = 0; // 0 not checked, 1 ready, -1 off
 static void *d3dTextureVtable;
 bool liveReady = false;
 
-static bool check() {
-    for (const Anchor &a : kAnchors)
+template <size_t N> static bool code_as_known(const Anchor (&anchors)[N], const char *what) {
+    for (const Anchor &a : anchors)
         if (!readable((void *)a.address, a.size) || memcmp((void *)a.address, a.bytes, a.size)) {
             char line[128];
-            snprintf(line, sizeof line, "Live textures off: game code differs at %#x (changes show at the next load)", (unsigned)a.address);
+            snprintf(line, sizeof line, "%s off: game code differs at %#x (changes show at the next load)", what, (unsigned)a.address);
             log_line(line);
             return false;
         }
+    return true;
+}
+static bool check() {
+    if (!code_as_known(kAnchors, "Live textures"))
+        return false;
     IDirect3DTexture9 *probe = nullptr; // the vtable every Direct3D texture of this device has
     if (FAILED(liveDevice->CreateTexture(4, 4, 1, 0, D3DFMT_DXT1, D3DPOOL_MANAGED, &probe, nullptr)) || !probe)
         return log_line("Live textures off: no test texture"), false;
@@ -291,4 +296,74 @@ bool loaded_texture(const Costume &co, const std::string &path, std::vector<uint
                 return read_file(file, archive) && e.offset + e.packed <= archive.size() && zlib_inflate(archive.data() + e.offset, e.packed, e.size, tex);
             }
     return false;
+}
+
+// ---- Models ----
+// rModel (DTI 0x11e0ea4, vtable 0x10c86b8): its loader 0xa7c750 makes the vertex buffer (+0xa8, an object with the
+// IDirect3DVertexBuffer9 at +0x20, managed and write-only) and reads the file's vertices into it as they are, then the
+// index buffer (+0xa4). The same offsets as Resident Evil 6's. Another body shape is other vertices alone (shape.h).
+static const uintptr_t kModelDti = 0x11e0ea4, kModelVtable = 0x10c86b8, kVertexObjectVtable = 0x10db9e0;
+static const unsigned kModelVertices = 0x90, kModelIndices = 0x94, kModelVertexBytes = 0xa0, kModelIndexObject = 0xa4, kModelVertexObject = 0xa8, kObjectBuffer = 0x20;
+static const Anchor kModelAnchors[] = {
+    {0x10c86c8, 4, "\x00\xc0\xa7\x00"},             // rModel vtable: its getDTI
+    {0xa7c8b8, 6, "\x89\x86\x90\x00\x00\x00"}, // +0x90: vertex count
+    {0xa7c8ce, 6, "\x89\x96\x94\x00\x00\x00"}, // +0x94: index count
+    {0xa7c8c2, 6, "\x89\x8e\xa0\x00\x00\x00"}, // +0xa0: vertex bytes
+    {0xa7ccb3, 6, "\x89\x86\xa8\x00\x00\x00"}, // +0xa8: vertex buffer object
+    {0xd358c9, 6, "\xc7\x06\xe0\xb9\x0d\x01"}, // the object's vtable
+};
+static void *d3dVertexVtable;
+static bool models_ready() {
+    static int models = 0; // 0 not checked, 1 ready, -1 off
+    if (!live_ready())
+        return false;
+    IDirect3DVertexBuffer9 *probe = nullptr;
+    if (!models) {
+        models = -1;
+        if (code_as_known(kModelAnchors, "Live body shape") && SUCCEEDED(liveDevice->CreateVertexBuffer(32, D3DUSAGE_WRITEONLY, 0, D3DPOOL_MANAGED, &probe, nullptr)) && probe)
+            d3dVertexVtable = *(void **)probe, probe->Release(), models = 1;
+    }
+    return models == 1;
+}
+static BYTE *find_model(const std::string &path) {
+    void *manager = models_ready() ? *(void **)kResourceManager : nullptr;
+    return manager ? ((FindFn)kResourceFind)(manager, (void *)kModelDti, path.c_str(), kFindOnly) : nullptr;
+}
+// Loaded to the end: the loader makes the index buffer once the vertices are read.
+static bool model_whole(BYTE *m) { return readable(m, kModelVertexObject + 4) && *(uintptr_t *)m == kModelVtable && *(BYTE **)(m + kModelIndexObject) && *(BYTE **)(m + kModelVertexObject); }
+LiveModel live_model(const std::string &path) {
+    if (!models_ready())
+        return LiveModel::Off;
+    BYTE *m = find_model(path);
+    const bool whole = m && model_whole(m);
+    if (m)
+        release(m);
+    return whole ? LiveModel::Loaded : LiveModel::Missing;
+}
+// The loaded model's vertices replaced; empty, or why not.
+std::string put_vertices(const std::string &path, uint32_t vertices, uint32_t indices, const std::vector<uint8_t> &data) {
+    BYTE *m = find_model(path);
+    if (!m)
+        return "not loaded";
+    std::string why;
+    if (!model_whole(m))
+        why = "not a loaded model";
+    else if (*(uint32_t *)(m + kModelVertices) != vertices || *(uint32_t *)(m + kModelIndices) != indices || *(uint32_t *)(m + kModelVertexBytes) != data.size())
+        why = "another model is loaded under that name";
+    else {
+        BYTE *object = *(BYTE **)(m + kModelVertexObject);
+        auto *buffer = readable(object, kObjectBuffer + 4) && *(uintptr_t *)object == kVertexObjectVtable ? *(IDirect3DVertexBuffer9 **)(object + kObjectBuffer) : nullptr;
+        D3DVERTEXBUFFER_DESC desc{};
+        void *rows = nullptr;
+        if (!buffer || !readable(buffer, 4) || *(void **)buffer != d3dVertexVtable || FAILED(buffer->GetDesc(&desc)) || desc.Pool != D3DPOOL_MANAGED || desc.Size < data.size())
+            why = "its vertex buffer is not as expected";
+        else if (FAILED(buffer->Lock(0, (UINT)data.size(), &rows, 0)) || !rows)
+            why = "the vertex buffer does not lock";
+        else {
+            memcpy(rows, data.data(), data.size());
+            buffer->Unlock();
+        }
+    }
+    release(m);
+    return why;
 }

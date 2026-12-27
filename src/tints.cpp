@@ -6,6 +6,7 @@
 #include <cfloat>
 #include <cstring>
 #include "imgui.h"
+#include "lang.h"
 #include "ui_flow.h"
 #include "mod.h"
 #include "tints.h"
@@ -379,19 +380,20 @@ void tints_draw(const Character &ch, const Costume &co) {
     ImGui::TableNextRow();
     ImGui::TableNextColumn();
     char label[64];
-    snprintf(label, sizeof label, "Repaint (%d)###tint", (int)c->tints.size()); // the panel's name; INI and log keep "Tint"
-    bool open = ImGui::TreeNode(label);
+    snprintf(label, sizeof label, tr("Repaint (%d)###tint"), (int)c->tints.size()); // the panel's name; INI and log keep "Tint"
+    bool open = open_section(label);
     ImGui::TableNextColumn();
     if (open) {
         refresh_list(*c, ch, co);
         if (c->textures.empty())
-            ImGui::TextDisabled("No archive of this costume could be read.");
+            ImGui::TextDisabled(tr("No archive of this costume could be read."));
         else
-            ImGui::TextDisabled("Repaint paints the texture itself in any color; tint multiplies its colors. 0%% opacity keeps the original.");
+            ImGui::TextDisabled(tr("Repaint paints the texture itself in any color; tint multiplies its colors. 0%% opacity keeps the original."));
     }
     if (open && !c->textures.empty()) {
-        field("texture");
+        field(tr("texture"));
         std::string shown = c->names[c->chosen] + (find_tint(*c, c->textures[c->chosen]) ? " *" : "");
+        tall_list();
         if (ImGui::BeginCombo("##texture", shown.c_str())) {
             for (int pass = 0; pass < 2; pass++) { // the textures tinted (*) first, then the rest
                 if (pass == 1 && !c->tints.empty())
@@ -413,42 +415,42 @@ void tints_draw(const Character &ch, const Costume &co) {
         Tint *t = find_tint(*c, texture);
         CostumeTints *owner = owner_of(texture);
         if (owner && owner != c) {
-            field("color");
-            ImGui::TextDisabled("Set under %s.", costume_title(owner->character, owner->costume).c_str());
+            field(tr("color"));
+            ImGui::TextDisabled(tr("Set under %s."), tr(costume_label(owner->costume).c_str()));
         } else {
             // Mode: repaint (the default) or tint; repaint only where neither Parts nor stockings write the texture.
-            field("mode");
+            field(tr("mode"));
             bool canPaint=paintable(*c, texture), paint=t ? t->paint : canPaint && !c->tintNext;
             ImGui::BeginDisabled(!canPaint && !paint);
-            bool modeChanged=ImGui::RadioButton("repaint",paint) && !paint;
+            bool modeChanged=ImGui::RadioButton(tr("repaint"),paint) && !paint;
             ImGui::EndDisabled();
             ImGui::SameLine();
-            bool toTint=ImGui::RadioButton("tint",!paint) && paint;
+            bool toTint=ImGui::RadioButton(tr("tint"),!paint) && paint;
             modeChanged=modeChanged || toTint;
             if (modeChanged)
                 paint=!paint, c->tintNext=!paint;
             if (!canPaint) {
                 ImGui::SameLine();
-                ImGui::TextDisabled("(Parts or stockings paint this texture)");
+                ImGui::TextDisabled(tr("(Parts paint this texture)"));
             }
-            field("color");
+            field(tr("color"));
             float rgb[3] = {1, 1, 1};
             if (t)
                 memcpy(rgb, t->rgb, sizeof rgb);
-            float button = ImGui::CalcTextSize("Reset").x + ImGui::GetStyle().FramePadding.x * 2 + ImGui::GetStyle().ItemSpacing.x;
+            float button = ImGui::CalcTextSize(tr("Reset")).x + ImGui::GetStyle().FramePadding.x * 2 + ImGui::GetStyle().ItemSpacing.x;
             ImGui::SetNextItemWidth(-button);
             float colour[3] = {1, 1, 1}, brightness = 1, percent = 100;
             if(t) memcpy(colour,t->colour,sizeof colour), brightness=t->brightness, percent=t->opacity*100;
             else if(paint) own_colour(*c, co, texture, colour); // not repainted: its own colour, so any pick (white too) is a change
             bool changed=ImGui::ColorEdit3("##colour",colour,ImGuiColorEditFlags_DisplayHex);
             if(changed && brightness==0) brightness=1;
-            flow(button_width("Reset"));
+            flow(button_width(tr("Reset")));
             ImGui::BeginDisabled(!t);
-            bool reset=ImGui::Button("Reset");
+            bool reset=ImGui::Button(tr("Reset"));
             ImGui::EndDisabled();
-            field("brightness");
+            field(tr("brightness"));
             changed=ImGui::SliderFloat("##brightness",&brightness,0,kTintMax,"%.2fx",ImGuiSliderFlags_AlwaysClamp) || changed;
-            field("opacity");
+            field(tr("opacity"));
             changed=ImGui::SliderFloat("##opacity",&percent,0,100,"%.0f%%",ImGuiSliderFlags_AlwaysClamp) || changed;
             changed=(modeChanged && t) || changed; // a mode alone does not start a texture's entry
             if (changed || reset)

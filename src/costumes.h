@@ -76,6 +76,8 @@ inline int added_variants(const Costume &c) {
         n += lower(v.name) != "original" && v.folder.empty();
     return n;
 }
+// The entry `step` (-1, 1) from `at` in a list of `count`, around its ends.
+inline size_t step_choice(size_t at, size_t count, int step) { return count ? (at + (step < 0 ? count - 1 : 1)) % count : 0; }
 // The saved variant if it still exists, otherwise "original" (always present after a scan), otherwise the first one.
 inline int pick_variant(const Costume &c, const std::string &wanted) {
     int original = 0;

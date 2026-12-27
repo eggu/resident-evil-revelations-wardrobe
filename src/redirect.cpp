@@ -109,7 +109,8 @@ static std::string redirect_for(const std::string &path) {
             if (const std::string *hit = find_redirect(redirects, key))
                 variant = *hit;
         LeaveCriticalSection(&redirectLock);
-        return chara_sel_redirect(path, key, variant);
+        std::string preview = chara_sel_redirect(path, key, variant), shaped = body_shape_redirect(key, preview.empty() ? path : preview);
+        return shaped.empty() ? preview : shaped;
     }
     std::string target;
     EnterCriticalSection(&redirectLock);
@@ -147,7 +148,8 @@ static std::string redirect_for(const std::string &path) {
     }
     if (!sourceKey.empty()) set_loaded(sourceKey, sourceFile); // composed figures carry these costume resources too
     LeaveCriticalSection(&redirectLock);
-    return target;
+    std::string shaped = body_shape_redirect(key, target.empty() ? path : target); // `loaded` keeps the file it is made from: the same textures
+    return shaped.empty() ? target : shaped;
 }
 std::string redirect_target(const std::string &key) {
     EnterCriticalSection(&redirectLock);
@@ -187,7 +189,8 @@ static void touch_cache(const std::string &file) {
 }
 // Only publish a preview after its actual file opens. Parts and Repaint read
 // the same archive as the renderer, including mod-supplied and composed previews.
-static HANDLE opened(HANDLE h, const char *requested, const std::string &served = {}) {
+static HANDLE opened(HANDLE h, const char *requested, const std::string &file = {}) {
+    const std::string served = file.empty() ? file : body_shape_source(file); // Parts and Repaint read a shaped archive's own source
     if (h != INVALID_HANDLE_VALUE && requested && (strchr(requested, '/') || strchr(requested, '\\'))) {
         std::string key = chara_sel_key(requested);
         if (!key.empty()) {
@@ -336,8 +339,17 @@ void put_selection(const Character &, const Costume &co) {
     InterlockedExchange(&previewDirty[id - 0x1000], 1);
     LeaveCriticalSection(&redirectLock);
 }
+static volatile LONG previewShown, previewTick; // the costume id on the select screen, and when it said so
+std::string select_screen_costume() {
+    const LONG id = previewShown;
+    char text[8];
+    snprintf(text, sizeof text, "%04lx", (unsigned long)id);
+    return id && GetTickCount() - (DWORD)previewTick < 500 ? text : "";
+}
 static void __attribute__((thiscall)) preview_update(BYTE *gui) {
     auto field = [gui](unsigned offset) -> DWORD & { return *(DWORD *)(gui + offset); };
+    if (field(0x470) >= 0x1000 && field(0x470) < 0x1600) // the id is briefly unset while a model is loaded again
+        InterlockedExchange(&previewShown, (LONG)field(0x470)), InterlockedExchange(&previewTick, (LONG)GetTickCount());
     // State 1 compares the menu choice with +470. The native mismatch
     // path releases both handles (state 3) before requesting the new ARC.
     if (!gui[0x422] && field(0x418) == 1 && field(0x4a4) && field(0x49c) &&
